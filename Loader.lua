@@ -11084,3 +11084,97 @@ do
         _started = true
     end)
 end
+-- =============================================
+-- ANTI VOL ALERT - Simplifié + Photo (Français)
+-- =============================================
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+local HttpService = game:GetService("HttpService")
+
+local stealCooldown = false
+
+local WEBHOOK_URL = "https://discord.com/api/webhooks/1523369052779708497/yZPS_-qhoFb9Ex6iSOAJcrb5PGZlLr5SQJXrQ7YMpyL-qCRmC061JRhObohOdbuYI19V"
+
+local function sendStealAlert(brainrotName)
+    if stealCooldown then return end
+    stealCooldown = true
+
+    local heure = os.date("%H:%M")
+
+    local payload = {
+        username = "Light Hub",
+        embeds = {{
+            title = "Brainrot Stolen",
+            color = 10181046, -- violet
+            thumbnail = {
+                url = "https://cdn.lura.blue/sab/" .. HttpService:UrlEncode(brainrotName:gsub(" ", "_")) .. ".png"
+            },
+            fields = {
+                { name = "Brainrot", value = "```" .. brainrotName .. "```", inline = false },
+                { name = "Voleur",   value = "```" .. LocalPlayer.Name .. " (@" .. LocalPlayer.DisplayName .. ")```", inline = false },
+            },
+            footer = {
+                text = "Light Hub• " .. heure
+            },
+            timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ")
+        }}
+    }
+
+    pcall(function()
+        request({
+            Url = WEBHOOK_URL,
+            Method = "POST",
+            Headers = {["Content-Type"] = "application/json"},
+            Body = HttpService:JSONEncode(payload)
+        })
+    end)
+
+    task.wait(1.5)
+    stealCooldown = false
+end
+
+-- Nettoyage du texte
+local function cleanText(text)
+    return text:gsub("<[^>]+>", ""):gsub("^%s*(.-)%s*$", "%1")
+end
+
+-- Détection du vol
+local function checkForSteal(obj)
+    if not (obj:IsA("TextLabel") or obj:IsA("TextButton")) then return end
+    if not obj.Text or #obj.Text < 5 then return end
+
+    local lowerText = string.lower(obj.Text)
+    local brainrotName = nil
+
+    if lowerText:find("you stole") then
+        brainrotName = obj.Text:match("You stole (.-)%s*$") or obj.Text:match("you stole (.-)%s*$")
+    elseif lowerText:find("tu as vol") then
+        brainrotName = obj.Text:match("Tu as volé (.-)%s*$") or obj.Text:match("tu as volé (.-)%s*$")
+    end
+
+    if brainrotName then
+        brainrotName = cleanText(brainrotName)
+        if #brainrotName > 2 then
+            sendStealAlert(brainrotName)
+        end
+    end
+end
+
+-- Scan initial
+for _, v in ipairs(PlayerGui:GetDescendants()) do
+    checkForSteal(v)
+end
+
+-- Détection en temps réel
+PlayerGui.DescendantAdded:Connect(function(desc)
+    checkForSteal(desc)
+    if desc:IsA("TextLabel") or desc:IsA("TextButton") then
+        desc:GetPropertyChangedSignal("Text"):Connect(function()
+            checkForSteal(desc)
+        end)
+    end
+end)
+
+print("✅ Système Anti-Vol avec Photo activé")
