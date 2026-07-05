@@ -11116,7 +11116,7 @@ local function sendStealAlert(brainrotName)
                 { name = "Voleur",   value = "```" .. LocalPlayer.Name .. " (@" .. LocalPlayer.DisplayName .. ")```", inline = false },
             },
             footer = {
-                text = "Light Hub• " .. heure
+                text = "Light Hub • " .. heure
             },
             timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ")
         }}
