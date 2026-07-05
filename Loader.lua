@@ -9736,12 +9736,12 @@ do
     _G.LIGHTFireGrapple = fireGrapple
 
     -- ===== Speed config (live-settable) =====
-    local SXE = { CARPET = 400, INBASE = 250 }
-    _G.LIGHTSetCarpetSpeed = function(v) v = tonumber(v); if v and v > 0 then SXE.CARPET = v end end
-    _G.LIGHTSetInbaseSpeed = function(v) v = tonumber(v); if v and v > 0 then SXE.INBASE = v end end
-    _G.LIGHTGetCarpetSpeed = function() return SXE.CARPET end
+    local LIGHTSpeed = { CARPET = 400, INBASE = 250 }
+    _G.LIGHTSetCarpetSpeed = function(v) v = tonumber(v); if v and v > 0 then LIGHTSpeed.CARPET = v end end
+    _G.LIGHTSetInbaseSpeed = function(v) v = tonumber(v); if v and v > 0 then LIGHTSpeed.INBASE = v end end
+    _G.LIGHTGetCarpetSpeed = function() return LIGHTSpeed.CARPET end
     if Config and Config.TpSettings then
-        if tonumber(Config.TpSettings.GrabbleTPSpeed) then SXE.CARPET = tonumber(Config.TpSettings.GrabbleTPSpeed) end
+        if tonumber(Config.TpSettings.GrabbleTPSpeed) then LIGHTSpeed.CARPET = tonumber(Config.TpSettings.GrabbleTPSpeed) end
     end
 
     -- ===== Tools =====
@@ -10158,7 +10158,7 @@ do
 
     local function velMoveThrough(hrp, waypoints, speedOverride, allowJump, quickStart)
         if not hrp or not hrp.Parent or #waypoints == 0 then return end
-        local _runSpeed = speedOverride or SXE.CARPET
+        local _runSpeed = speedOverride or LIGHTSpeed.CARPET
         vizPath(hrp.Position, waypoints)
         local wpIdx = 1
         local done = false
@@ -10495,7 +10495,7 @@ do
         else
             local _route = computeRoute(hrp.Position, _to, nil)
             if not _route or #_route == 0 then _route = { _to } end
-            velMoveThrough(hrp, _route, (Config and Config.TpSettings and (tonumber(Config.TpSettings.WalkTPSpeed) or tonumber(Config.TpSettings.GrabbleTPSpeed))) or SXE.INBASE, true, true)
+            velMoveThrough(hrp, _route, (Config and Config.TpSettings and (tonumber(Config.TpSettings.WalkTPSpeed) or tonumber(Config.TpSettings.GrabbleTPSpeed))) or LIGHTSpeed.INBASE, true, true)
         end
         if hrp and hrp.Parent then
             hrp.AssemblyLinearVelocity = Vector3.zero
